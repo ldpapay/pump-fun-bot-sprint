@@ -3,18 +3,19 @@
 // Idea: almost every new pump.fun coin dumps within seconds of launch, so the bot only
 // ever holds a coin for a few slots. It watches each launch from its CreateEvent and,
 // inside the first 3 slots, buys a small fixed stake only when the opening tape looks
-// like a real crowd instead of a bundled dump: at least 3 trades, 1-2 distinct
-// non-creator buyers (more than 2 wallets piling in at birth is usually the creator's
-// own cluster), the creator's own buy is modest (<= 2.5 SOL) and the creator has not
-// sold anything yet, the curve already holds >= 0.3 real SOL, and sells do not
-// outweigh buys. One buy per coin, never an add.
+// like a real crowd instead of a bundled dump: at least 3 trades, exactly 1 distinct
+// non-creator buyer (a lone early buyer plus the creator is the cleanest birth tape
+// on the dev window — 2-buyer births dump harder), the creator's own buy is modest
+// (<= 2.5 SOL) and the creator has not sold anything yet, the curve already holds
+// >= 0.3 real SOL, and sells do not outweigh buys. One buy per coin, never an add.
 //
-// Exits are whole-position and fast: take profit at +15% over cost, stop loss at -12%,
-// a hard 10-slot hold limit, and an immediate exit if the creator sells while held.
-// Fees on this replay are ~1.25% per side plus a fixed tx fee, so the stake is kept
-// small (0.05 SOL) and the bot only trades launches that pass the filter — on the
-// dev window this filter cuts the trade count by ~75% versus buying every launch and
-// roughly halves the loss per trip.
+// Exits are whole-position: take profit at +40% over cost (let the rare runner pay
+// for the many small losers), stop loss at -20%, a hard 20-slot hold limit, and an
+// immediate exit if the creator sells while held. Fees on this replay are ~1.25%
+// per side plus a fixed tx fee, so the stake is kept small (0.03 SOL) and the bot
+// only trades launches that pass the filter — on the dev window this filter cuts
+// the trade count by ~90% versus buying every launch (38 coins vs ~400) and the
+// net loss to -0.009 SOL from -0.082 SOL for the looser v1 filter.
 //
 // Guardrail pacing: the run must end with round trips on at least 20 distinct coins.
 // When the bot's own filled orders or coins lag a pace prorated over the 6-hour
@@ -72,20 +73,20 @@ export interface Params {
 export const DEFAULT_PARAMS: Params = {
   minAge: 0,
   maxAge: 3,
-  stakeSol: 0.05,
+  stakeSol: 0.03,
   minBuySol: 0.005,
   minRealSol: 0.3,
   maxDevBuySol: 2.5,
   minTrades: 3,
   minBuyers: 1,
-  maxBuyers: 2,
+  maxBuyers: 1,
   maxSellRatio: 1,
   skipDevSold: true,
   buySlipBps: 10_000,
   sellSlipBps: 10_000,
-  takeProfit: 0.15,
-  stopLoss: 0.12,
-  maxHold: 10,
+  takeProfit: 0.4,
+  stopLoss: 0.2,
+  maxHold: 20,
   exitOnDevSell: true,
   targetCoins: 30,
   targetFills: 60,
